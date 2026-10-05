@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multiple SO Testing — Without Bypass</title>
+<style>
+  :root{
+    --bg: #101012;
+    --card-bg: #17181b;
+    --card-border: rgba(255,255,255,0.07);
+    --text-main: #f2f2f4;
+    --text-sub: #8a8a93;
+    --divider: rgba(255,255,255,0.06);
+
+    --entry-bg: #dce9ff;
+    --entry-text: #10254a;
+
+    --heat-bg: rgba(250,204,21,0.12);
+    --heat-text: #f0d264;
+    --heat-border: rgba(250,204,21,0.35);
+
+    --noheat-bg: rgba(148,163,184,0.12);
+    --noheat-text: #b3bccb;
+    --noheat-border: rgba(148,163,184,0.35);
+
+    --manual-bg: rgba(148,163,184,0.12);
+    --manual-text: #b3bccb;
+    --manual-border: rgba(148,163,184,0.35);
+
+    --auto-bg: rgba(45,212,191,0.12);
+    --auto-text: #7fe3d6;
+    --auto-border: rgba(45,212,191,0.35);
+
+    --partial-bg: rgba(244,114,182,0.12);
+    --partial-text: #f6a6cc;
+    --partial-border: rgba(244,114,182,0.35);
+
+    --full-bg: rgba(56,189,248,0.12);
+    --full-text: #8fdcfb;
+    --full-border: rgba(56,189,248,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-main);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:40px 20px 80px;
+  }
+
+  .page-head{
+    max-width:920px;
+    margin:0 auto 32px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .page-head-meta{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+  }
+  .meta-pill{
+    font-size:11px;
+    color:var(--text-sub);
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:999px;
+    padding:3px 10px;
+    white-space:nowrap;
+  }
+  .page-head .eyebrow{
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-sub);
+    margin-bottom:8px;
+  }
+  .page-head h1{
+    font-size:26px;
+    margin:0 0 8px;
+    font-weight:650;
+  }
+  .page-head p{
+    color:var(--text-sub);
+    font-size:14px;
+    line-height:1.6;
+    margin:0;
+    max-width:680px;
+  }
+
+  .legend{
+    max-width:920px;
+    margin:0 auto 36px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 10px;
+    padding:14px 16px;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    background:var(--card-bg);
+  }
+  .legend span.label{
+    font-size:11px;
+    color:var(--text-sub);
+    margin-right:4px;
+    align-self:center;
+  }
+
+  .flows{
+    max-width:920px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:22px 22px 8px;
+  }
+
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:2px;
+  }
+  .card-head h2{
+    font-size:16px;
+    font-weight:600;
+    margin:0;
+  }
+  .card-sub{
+    font-size:12.5px;
+    color:var(--text-sub);
+    margin:6px 0 18px;
+    line-height:1.5;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    font-size:11px;
+    font-weight:600;
+    padding:2px 10px;
+    border-radius:999px;
+    line-height:1.7;
+    white-space:nowrap;
+  }
+  .badge.entry{ background:var(--entry-bg); color:var(--entry-text); }
+  .badge.heat{ background:var(--heat-bg); color:var(--heat-text); border:1px solid var(--heat-border); }
+  .badge.noheat{ background:var(--noheat-bg); color:var(--noheat-text); border:1px solid var(--noheat-border); }
+  .badge.manual{ background:var(--manual-bg); color:var(--manual-text); border:1px solid var(--manual-border); }
+  .badge.auto{ background:var(--auto-bg); color:var(--auto-text); border:1px solid var(--auto-border); }
+  .badge.partial{ background:var(--partial-bg); color:var(--partial-text); border:1px solid var(--partial-border); }
+  .badge.full{ background:var(--full-bg); color:var(--full-text); border:1px solid var(--full-border); }
+
+  .step{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:14px 0;
+    border-top:1px solid var(--divider);
+  }
+  .step:first-of-type{ border-top:none; }
+
+  .checkbox{
+    width:16px;
+    height:16px;
+    border-radius:4px;
+    border:1.5px solid #4b4c52;
+    margin-top:2px;
+    flex:0 0 16px;
+    position:relative;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .checkbox.checked{ background:#4ade80; border-color:#4ade80; }
+  .checkbox.checked::after{ content:''; position:absolute; left:5px; top:2px; width:3.5px; height:7px; border:solid #0f1a12; border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+  .step-body{ flex:1; min-width:0; }
+  .step-title-row{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .step-desc{
+    font-size:12.5px;
+    color:var(--text-sub);
+    margin-top:4px;
+    line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow">Multiple SO testing · Without bypass customer process</div>
+      <h1>Multiple SO Testing</h1>
+      <p>Multiple SO entry paths through the full system, from quotation through to DO and PMDC. Each card lists the sequence a case must pass through so these flows can be tested end to end.</p>
+    </div>
+    <div class="page-head-meta">
+      <span class="meta-pill">10 entry flows</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="label">Legend</span>
+    <span class="badge heat">Heat data</span>
+    <span class="badge noheat">No heat data</span>
+    <span class="badge manual">Manual</span>
+    <span class="badge auto">Via inspection manage</span>
+    <span class="badge partial">Partial lot</span>
+    <span class="badge full">Full lot</span>
+  </div>
+
+  <div class="flows">
+
+    <!-- FLOW 1 MULTIPLE SO -->
+    <div class="card" data-flow="1b">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>1. Flow 1 — Direct despatch (supplier DCC) — Multiple SO</h2>
+      </div>
+      <div class="card-sub">Quotation → SO → PO → supplier offer → direct despatch → supplier DCC → MRIR → DO → PMDC. No inspection offer or lot stage.</div>
+
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Quotation create</div>
+          <div class="step-desc">Starting quotation for the case.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Multiple SO create</div>
+          <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">PO create</div>
+          <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+          <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Select 'Offered for Dispatch' button in the last step while creating the supplier offer. </div>
+          <div class="step-desc">Case routes straight to despatch, bypassing inspection offer and lot creation.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Supplier DCC create</div>
+          <div class="step-desc">Supplier DCC generated for the despatched material.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+          <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Approve MRIR</div>
+          <div class="step-desc">MRIR approved after it is created.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Stock Item Inspection</div>
+          <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Edit and view inspection stock item</div>
+          <div class="step-desc">Inspection stock item opened in edit and view.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+          <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Upload IRN</div>
+          <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Awaiting DCC</div>
+          <div class="step-desc">Case holds until DCC is available.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+          <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Upload customer DCC</div>
+          <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+          <div class="step-desc">Job work created from the MRIR.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Process MRIR</div>
+          <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Edit and view process MRIR</div>
+          <div class="step-desc">Process MRIR opened in edit and view.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">DO from SO</div>
+          <div class="step-desc">Delivery order created once MRIR is approve.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">DO approve</div>
+          <div class="step-desc">Delivery order approved after it is created.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="checkbox"></div>
+        <div class="step-body">
+          <div class="step-title-row">Customer PMDC — From DO</div>
+          <div class="step-desc">Customer PMDC created from the delivery order.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOW 2 MULTIPLE SO — DO from IOL -->
+    <div class="card" data-flow="2b-iol">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>2. Flow 2 — Manual customer offer, manual supplier offer — Multiple SO — DO from IOL</h2>
+      </div>
+      <div class="card-sub">Full inspection route with both customer offer and supplier offer entered manually after DCC upload.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Customer offer entered manually.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Supplier offer entered manually following DCC upload.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from IOL</div>
+        <div class="step-desc">Delivery order created from the inspection offer list once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+    <!-- FLOW 2 MULTIPLE SO — DO from SO -->
+    <div class="card" data-flow="2b-so">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>3. Flow 2 — Manual customer offer, manual supplier offer — Multiple SO — DO from SO</h2>
+      </div>
+      <div class="card-sub">Full inspection route with both customer offer and supplier offer entered manually after DCC upload.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Customer offer entered manually.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Supplier offer entered manually following DCC upload.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from SO</div>
+        <div class="step-desc">Delivery order created from the sales order once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+
+    <!-- FLOW 3 MULTIPLE SO — DO from IOL -->
+    <div class="card" data-flow="3b-iol">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>4. Flow 3 — Customer offer via inspection manage, manual supplier offer — Multiple SO — DO from IOL</h2>
+      </div>
+      <div class="card-sub">Same as Flow 2 up to DCC, but customer offer is created through inspection manage instead of manually.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Supplier offer entered manually following DCC upload.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from IOL</div>
+        <div class="step-desc">Delivery order created from the inspection offer list once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+    <!-- FLOW 3 MULTIPLE SO — DO from SO -->
+    <div class="card" data-flow="3b-so">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>5. Flow 3 — Customer offer via inspection manage, manual supplier offer — Multiple SO — DO from SO</h2>
+      </div>
+      <div class="card-sub">Same as Flow 2 up to DCC, but customer offer is created through inspection manage instead of manually.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Supplier offer entered manually following DCC upload.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from SO</div>
+        <div class="step-desc">Delivery order created from the sales order once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+
+    <!-- FLOW 4 MULTIPLE SO — DO from IOL -->
+    <div class="card" data-flow="4b-iol">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>6. Flow 4 — Customer &amp; supplier offer both via inspection manage — Multiple SO — DO from IOL</h2>
+      </div>
+      <div class="card-sub">Both offers created through inspection manage after DCC upload — fully system-driven post-DCC.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Supplier offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from IOL</div>
+        <div class="step-desc">Delivery order created from the inspection offer list once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+    <!-- FLOW 4 MULTIPLE SO — DO from SO -->
+    <div class="card" data-flow="4b-so">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>7. Flow 4 — Customer &amp; supplier offer both via inspection manage — Multiple SO — DO from SO</h2>
+      </div>
+      <div class="card-sub">Both offers created through inspection manage after DCC upload — fully system-driven post-DCC.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Supplier offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from SO</div>
+        <div class="step-desc">Delivery order created from the sales order once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+
+    <!-- FLOW 5 MULTIPLE SO — DO from IOL -->
+    <div class="card" data-flow="5b-iol">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>8. Flow 5 — Manual customer offer, supplier offer via inspection manage — Multiple SO — DO from IOL</h2>
+      </div>
+      <div class="card-sub">Mirror of Flow 3: customer offer entered manually, supplier offer generated through inspection manage.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Customer offer entered manually.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Supplier offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from IOL</div>
+        <div class="step-desc">Delivery order created from the inspection offer list once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+    <!-- FLOW 5 MULTIPLE SO — DO from SO -->
+    <div class="card" data-flow="5b-so">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>9. Flow 5 — Manual customer offer, supplier offer via inspection manage — Multiple SO — DO from SO</h2>
+      </div>
+      <div class="card-sub">Mirror of Flow 3: customer offer entered manually, supplier offer generated through inspection manage.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">PO create</div>
+        <div class="step-desc">Purchase order created covering SO product and evergreen product lines.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Supplier offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Inspection offer create <span class="badge heat">Heat data</span><span class="badge noheat">No heat data</span></div>
+        <div class="step-desc">Inspection offer created with and without heat data variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge manual">Manual</span></div>
+        <div class="step-desc">Customer offer entered manually.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Supplier DCC create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Supplier offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Physical &amp; digital MRIR <span class="badge full">Full Quantity</span><span class="badge partial">Partial Quantity</span></div>
+        <div class="step-desc">Digital MRIR for direct-despatch eligible suppliers; physical MRIR for warehouse-receiving eligible suppliers.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Approve MRIR</div>
+        <div class="step-desc">MRIR approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Stock Item Inspection</div>
+        <div class="step-desc">Stock item inspection is done only for physical MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view inspection stock item</div>
+        <div class="step-desc">Inspection stock item opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Lot create and Approve/Reject <span class="badge partial">Partial flow</span><span class="badge full">Full flow</span></div>
+        <div class="step-desc">Lot created covering both partial and full flow variants.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload IRN</div>
+        <div class="step-desc">IRN can be uploaded only for an approved lot.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Awaiting DCC</div>
+        <div class="step-desc">Case holds until DCC is available.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer offer create <span class="badge auto">Via inspection manage</span></div>
+        <div class="step-desc">Customer offer generated through the inspection manage screen.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Upload customer DCC</div>
+        <div class="step-desc">Customer DCC document uploaded against the offer.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Job Work — From MRIR/Job Work — From IOL</div>
+        <div class="step-desc">Job work created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Process MRIR</div>
+        <div class="step-desc">MRIR processed after job work is created from the MRIR.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Edit and view process MRIR</div>
+        <div class="step-desc">Process MRIR opened in edit and view.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from SO</div>
+        <div class="step-desc">Delivery order created from the sales order once MRIR is approve.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+    </div>
+
+    <!-- FLOW 6 MULTIPLE SO -->
+    <div class="card" data-flow="6b">
+      <div class="card-head">
+        <span class="badge entry">ENTRY</span>
+        <h2>10. Flow 6 — Stock flow — Multiple SO</h2>
+      </div>
+      <div class="card-sub">Shortest path: no PO, supplier offer, inspection offer, or MRIR stage — DO created directly off stock, then PMDC.</div>
+
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Quotation create</div>
+        <div class="step-desc">Starting quotation for the case.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Multiple SO create</div>
+        <div class="step-desc">Sales Order is raised for the same customer and supplier from the quotation.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Is Stock Selected</div>
+        <div class="step-desc">Case flagged and created against existing stock rather than a new PO.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO from SO</div>
+        <div class="step-desc">Delivery order created directly from stock.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">DO approve</div>
+        <div class="step-desc">Delivery order approved after it is created.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Customer PMDC — From DO</div>
+        <div class="step-desc">Customer PMDC created from the delivery order.</div>
+      </div></div>
+      <div class="step"><div class="checkbox"></div><div class="step-body">
+        <div class="step-title-row">Mill Data and Warehouse Data Available (via the above 5 flows)</div>
+        <div class="step-desc">Verify that the required mill data and warehouse data are available before DO quantity allocation.</div>
+      </div></div>
+    </div>
+  </div>
+  </div>
+
+  </div>
+
+<script>
+  (function () {
+    document.querySelectorAll('.step .checkbox').forEach(function (box) {
+      box.addEventListener('click', function () { box.classList.toggle('checked'); });
+    });
+  })();
+</script>
+
+</body>
+</html>
